@@ -1,5 +1,8 @@
 # Credefy
 
+**First**
+Open start_node.bat in the folder
+
 **Node A**
 http://127.0.0.1:8000/login/
 
