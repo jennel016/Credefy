@@ -1,0 +1,26 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Certificate {{ block.ref_no }}</title>
+<link rel="stylesheet" href="{% static 'ledger/vendor/bootstrap.min.css' %}">
+<style>
+  body { background:#eee; font-family: "Times New Roman", serif; }
+  .cert { width: 8.5in; min-height: 11in; margin: 20px auto; background:#fff; padding: 1in; position: relative; }
+  .cert h1 { text-align:center; letter-spacing:.08em; font-size: 26pt; margin: 40px 0 30px; }
+  .cert p { font-size: 14pt; line-height: 2; text-align: justify; }
+  .foot { position:absolute; left:1in; right:1in; bottom:1in; font-family: Consolas, monospace; font-size: 9pt; color:#333; border-top:1px solid #999; padding-top:8px; word-break: break-all; }
+  @media print { body { background:#fff } .cert { margin:0 } .no-print { display:none } }
+</style></head>
+<body>
+<div class="text-center my-3 no-print"><button class="btn btn-primary" onclick="window.print()">Print</button></div>
+<div class="cert">
+  <div class="text-center"><div style="font-size:13pt">Republic of the Philippines</div><div style="font-size:16pt;font-weight:bold">{{ institution|upper }}</div></div>
+  <h1>CERTIFICATE OF GOOD MORAL CHARACTER</h1>
+  <p>This is to certify that <strong>{{ d.full_name|upper }}</strong> is known to this {{ institution_type|lower }} as a person of good moral character and has no derogatory record on file.</p>
+  <p>This certification is issued on <strong>{{ date|date:"F j, Y" }}</strong> upon the request of the above-named person for whatever legal purpose it may serve.</p>
+  <div style="margin-top:90px;text-align:right"><div style="border-top:1px solid #000;display:inline-block;padding:0 40px;font-size:12pt">Authorized Signatory</div></div>
+  <div class="foot">
+    Reference No.: {{ block.ref_no }} &nbsp;·&nbsp; Block #{{ block.index }}<br>
+    SHA-256: {{ block.cert_hash }}<br>
+    Verify this certificate at any Credefy node using the reference number, full name, date issued and issuing institution.
+  </div>
+</div>
+</body></html>

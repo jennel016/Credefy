@@ -1,0 +1,28 @@
+{% extends 'ledger/base.html' %}
+{% block title %}Node Management{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Node Management</h1>{% include 'ledger/_back.html' %}</div>
+<div class="panel">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="m-0">Authorized Ledger Nodes</h2>
+    <div class="d-flex gap-2">
+      <form method="post" action="{% url 'sync_now' %}">{% csrf_token %}<button class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-repeat"></i> Sync Now</button></form>
+      <a class="btn btn-outline-primary btn-sm" href="{% url 'integrity' %}"><i class="bi bi-shield-lock"></i> Ledger Integrity Check</a>
+    </div>
+  </div>
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Node ID</th><th>Institution Name</th><th>Institution Type</th><th>Can Issue</th><th>Address</th><th>Node Status</th><th>Blocks</th><th>Last Sync</th></tr></thead>
+    <tbody>
+    {% for r in nodes %}
+      <tr><td>Node-{{ r.node.node_id }}{% if r.is_self %}<div class="small text-muted">this node</div>{% endif %}</td>
+        <td>{{ r.node.institution_name }}</td><td>{{ r.node.institution_type }}</td>
+        <td>{% if r.node.can_issue %}<i class="bi bi-check-lg ok"></i> Yes{% else %}<i class="bi bi-x-lg bad"></i> Verify only{% endif %}</td>
+        <td class="mono">{{ r.node.address }}</td>
+        <td>{% if r.online %}<span class="pill pill-green">Online / Active</span>{% else %}<span class="pill pill-red">Offline</span>{% endif %}</td>
+        <td>{{ r.count|default:"—" }}</td>
+        <td class="small">{% if r.is_self %}—{% else %}{{ r.node.last_sync|timesince|default:"never" }}{% if r.node.last_sync %} ago{% endif %}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  <div class="d-flex justify-content-end"><button class="btn btn-primary" disabled title="Adding nodes is outside the scope of this study">+ Register New Node</button></div>
+</div>
+{% endblock %}

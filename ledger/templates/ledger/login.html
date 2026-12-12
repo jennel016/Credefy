@@ -1,0 +1,33 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login · Credefy Node {{ NODE }}</title>
+<link rel="stylesheet" href="{% static 'ledger/vendor/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'ledger/vendor/bootstrap-icons.min.css' %}">
+<link rel="stylesheet" href="{% static 'ledger/credefy.css' %}"></head>
+<body>
+<div class="login-wrap">
+  <div class="login-left">
+    <div class="login-box">
+      <div class="text-center mb-4">
+        <span style="display:inline-flex;align-items:center;gap:8px">{% include 'ledger/_logo.html' %}<span style="font-size:2.2rem;font-weight:800;color:#1f3e8a">Credefy</span></span>
+        <h1 class="fw-bold mt-3 mb-1" style="color:var(--ink)">Welcome again!</h1>
+        <div class="text-muted">Please enter your details</div>
+        <div class="pill pill-gray mt-2">Node {{ NODE }} · {{ NODE_NAME }}</div>
+      </div>
+      {% if form.errors %}<div class="alert alert-danger py-2">Incorrect username or password, or the account is disabled.</div>{% endif %}
+      <form method="post">{% csrf_token %}
+        <label class="form-label mt-2" for="id_username">Username</label>
+        <input class="form-control mb-3" id="id_username" name="username" autofocus required>
+        <label class="form-label" for="id_password">Password</label>
+        <div class="d-flex align-items-center mb-4">
+          <input class="form-control" type="password" id="id_password" name="password" required>
+          <button type="button" class="btn btn-link p-0 ms-2" onclick="const p=document.getElementById('id_password');p.type=p.type==='password'?'text':'password'"><i class="bi bi-eye fs-5"></i></button>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-primary w-100 py-2 rounded-pill fw-semibold" type="submit">Log in</button>
+      </form>
+    </div>
+  </div>
+  <div class="login-right"></div>
+</div>
+</body></html>

@@ -1,0 +1,36 @@
+{% extends 'ledger/base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">My Profile</h1>{% include 'ledger/_back.html' %}</div>
+<div class="panel">
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <i class="bi bi-person-circle" style="font-size:3.6rem;color:#8aa0d0"></i>
+    <div><div class="fw-bold fs-5">{{ user.get_full_name|default:user.username }} <span class="pill pill-green">{% if user.is_active %}Active{% endif %}</span></div>
+      <span class="pill pill-gray">{{ user.role }}</span> <span class="small text-muted">· {{ institution }} · Node {{ NODE }}</span></div>
+  </div>
+  <form method="post">{% csrf_token %}
+    <div class="row">
+      <div class="col-md-4">{% include 'ledger/_field.html' with f=pform.first_name %}</div>
+      <div class="col-md-4">{% include 'ledger/_field.html' with f=pform.last_name %}</div>
+      <div class="col-md-4">{% include 'ledger/_field.html' with f=pform.email %}</div>
+    </div>
+    <button class="btn btn-primary" name="save_profile">Save Profile</button>
+  </form>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="panel h-100">
+    <h2 class="mb-3">Change Password</h2>
+    <form method="post">{% csrf_token %}
+      {% include 'ledger/_field.html' with f=wform.old_password %}
+      {% include 'ledger/_field.html' with f=wform.new_password1 %}
+      {% include 'ledger/_field.html' with f=wform.new_password2 %}
+      <button class="btn btn-primary" name="change_password">Change Password</button>
+    </form>
+  </div></div>
+  <div class="col-lg-5"><div class="panel h-100">
+    <h2>Sessions</h2>
+    <p class="sub">Log out of this account on every device and browser, including this one.</p>
+    <form method="post" action="{% url 'logout_all' %}">{% csrf_token %}<button class="btn btn-outline-danger">Log Out From All Devices</button></form>
+  </div></div>
+</div>
+{% endblock %}

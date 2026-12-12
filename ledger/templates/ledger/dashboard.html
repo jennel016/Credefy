@@ -1,0 +1,51 @@
+{% extends 'ledger/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Let's get started!</h1></div>
+<div class="row g-3 mb-3">
+  {% if NODE_CAN_ISSUE %}
+  <div class="col-md-3"><div class="stat" style="--c:#cfeaf8"><div class="num">{{ stats.issued }}</div><div class="lbl">Credentials Issued by this Node</div></div></div>
+  {% endif %}
+  <div class="col-md-3"><div class="stat" style="--c:#d6def8"><div class="num">{{ stats.blocks }}</div><div class="lbl">Blocks in this Ledger</div></div></div>
+  <div class="col-md-3"><div class="stat" style="--c:#d5f0dc"><div class="num">{{ stats.valid }}</div><div class="lbl">Valid Verifications</div></div></div>
+  <div class="col-md-3"><div class="stat" style="--c:#f6dcdc"><div class="num">{{ stats.invalid }}</div><div class="lbl">Invalid Verifications</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <h2>Recent Verifications</h2>
+      <table class="table table-sm mt-2 mb-0">
+        <thead><tr><th>Reference No.</th><th>Date</th><th>Result</th><th>Time</th></tr></thead>
+        <tbody>
+        {% for v in recent_verifications %}
+          <tr><td><a href="{% url 'verify_result' v.id %}">{{ v.ref_no }}</a></td><td>{{ v.created_at|date:"m/d/Y, g:i A" }}</td>
+            <td><span class="pill {% if v.result == 'Valid' %}pill-green{% elif v.result == 'Invalid' %}pill-red{% else %}pill-amber{% endif %}">{{ v.result }}</span></td>
+            <td>{{ v.duration_ms|floatformat:1 }} ms</td></tr>
+        {% empty %}<tr><td colspan="4" class="text-muted">No verifications yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      {% if stats.avg_ms %}<div class="small text-muted mt-2">Average verification time: {{ stats.avg_ms|floatformat:1 }} ms over {{ stats.verifications }} verification(s)</div>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <h2>Network Status</h2>
+      <table class="table table-sm mt-2 mb-0">
+        {% for r in nodes %}
+        <tr><td>Node-{{ r.node.node_id }}{% if r.is_self %} <span class="small text-muted">(this node)</span>{% endif %}</td>
+          <td>{{ r.node.institution_name }}</td>
+          <td>{% if r.online %}<span class="pill pill-green">Online</span>{% else %}<span class="pill pill-red">Offline</span>{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div class="panel">
+      <h2>Latest Blocks</h2>
+      <table class="table table-sm mt-2 mb-0">
+        {% for b in recent_blocks %}
+        <tr><td><a href="{% url 'block_detail' b.index %}">#{{ b.index|stringformat:"05d" }}</a></td><td class="mono">{{ b.block_hash|slice:":10" }}…</td><td>Node-{{ b.issuer }}</td></tr>
+        {% empty %}<tr><td class="text-muted">Only the genesis block so far.</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

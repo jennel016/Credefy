@@ -1,0 +1,10 @@
+{% if page.paginator.num_pages > 1 %}
+<div class="d-flex justify-content-between align-items-center small">
+  <span>Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
+  <div class="d-flex gap-3">
+    {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ q }}">&lt; Previous</a>{% else %}<span class="text-muted">&lt; Previous</span>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ q }}">Next &gt;</a>{% else %}<span class="text-muted">Next &gt;</span>{% endif %}
+  </div>
+</div>
+{% endif %}

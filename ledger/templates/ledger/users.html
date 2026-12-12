@@ -1,0 +1,32 @@
+{% extends 'ledger/base.html' %}
+{% block title %}User Management{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">User Management</h1>{% include 'ledger/_back.html' %}</div>
+<div class="panel">
+  <h2 class="mb-3">System Users</h2>
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Username</th><th>Name</th><th>Institution</th><th>User Role</th><th>Account Status</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr><td>{{ u.username }}</td><td>{{ u.get_full_name }}</td><td>{{ institution }}</td><td>{{ u.role }}</td>
+        <td>{% if u.is_active %}<span class="pill pill-green">Active</span>{% else %}<span class="pill pill-red">Disabled</span>{% endif %}</td>
+        <td>{% if u != user %}<form method="post" action="{% url 'user_toggle' u.id %}">{% csrf_token %}
+          <button class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">{% if u.is_active %}Disable{% else %}Reactivate{% endif %}</button></form>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  <div class="d-flex justify-content-end"><button class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#newuser">+ Create New User</button></div>
+  <div class="collapse {% if show_form %}show{% endif %} mt-3" id="newuser">
+    <form method="post" class="border-top pt-3">{% csrf_token %}
+      <div class="row">
+        <div class="col-md-4">{% include 'ledger/_field.html' with f=form.username %}</div>
+        <div class="col-md-4">{% include 'ledger/_field.html' with f=form.first_name %}</div>
+        <div class="col-md-4">{% include 'ledger/_field.html' with f=form.last_name %}</div>
+        <div class="col-md-4">{% include 'ledger/_field.html' with f=form.email %}</div>
+        <div class="col-md-4">{% include 'ledger/_field.html' with f=form.role %}</div>
+        <div class="col-md-4">{% include 'ledger/_field.html' with f=form.password %}</div>
+      </div>
+      <button class="btn btn-primary" type="submit">Save User</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

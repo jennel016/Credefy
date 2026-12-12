@@ -1,0 +1,37 @@
+{% extends 'ledger/base.html' %}
+{% block title %}Block #{{ blk.index }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Blockchain Details</h1><a class="btn-back" href="{% url 'ledger' %}"><i class="bi bi-arrow-left"></i> Back to ledger</a></div>
+<div class="panel">
+  <div class="d-flex align-items-center gap-3">
+    <h2 class="m-0">Block #{{ blk.index|stringformat:"05d" }}</h2>
+    {% if hash_ok and sig_ok %}<span class="pill pill-green">Success/Verified</span>{% else %}<span class="pill pill-red">Failed integrity check</span>{% endif %}
+    <span class="pill {% if blk.status == 'Accepted' %}pill-gray{% else %}pill-amber{% endif %}">{{ blk.status }}</span>
+  </div>
+  <div class="row">
+    <div class="col-lg-8"><dl class="kv">
+      <dt>Block Hash</dt><dd class="mono">{{ blk.block_hash }} {% if not hash_ok %}<span class="bad">(does not match its contents)</span>{% endif %}</dd>
+      <dt>Previous Block Hash</dt><dd class="mono">{{ blk.previous_hash }}</dd>
+      <dt>Credential Hash</dt><dd class="mono">{{ blk.cert_hash }}</dd>
+      <dt>Digital Signature</dt><dd class="mono">{{ blk.signature|default:"— (genesis block)" }} {% if not sig_ok %}<span class="bad">(invalid)</span>{% endif %}</dd>
+    </dl></div>
+    <div class="col-lg-4"><dl class="kv">
+      <dt>Time Stamp</dt><dd>{{ ts|date:"m/d/Y, g:i A" }}</dd>
+      <dt>Issuing Institution</dt><dd>{% if blk.is_genesis %}—{% else %}{{ reg.institution_name|default:blk.issuer }}{% endif %}</dd>
+      <dt>Reference Number</dt><dd>{{ blk.ref_no }}</dd>
+      <dt>Issuing Node</dt><dd>{% if blk.is_genesis %}Genesis{% else %}Node-{{ blk.issuer }}{% endif %}</dd>
+    </dl></div>
+  </div>
+  <div class="d-flex justify-content-end"><button class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#map">View Ledger Map</button></div>
+  <div class="collapse mt-3" id="map">
+    <div class="chain">
+      {% for n in neighbours %}
+        {% if not forloop.first %}<span class="arrow"><i class="bi bi-arrow-right"></i></span>{% endif %}
+        <a class="blk {% if n.index == blk.index %}cur{% endif %}" href="{% url 'block_detail' n.index %}">
+          <div class="fw-bold">#{{ n.index|stringformat:"05d" }}</div><div class="mono small">{{ n.block_hash|slice:":8" }}…</div></a>
+      {% endfor %}
+    </div>
+    <div class="small text-muted mt-2">Each block stores the hash of the block before it, so changing any block breaks the link to the next one.</div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'ledger/base.html' %}
+{% block title %}Issue Credential{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Issue Credential</h1>{% include 'ledger/_back.html' %}</div>
+<div class="panel">
+  <h2 class="mb-3">Create New Credential</h2>
+  <form method="post">{% csrf_token %}
+    <div class="row">
+      <div class="col-md-6">{% include 'ledger/_field.html' with f=form.credential_type %}</div>
+      <div class="col-md-6">{% include 'ledger/_field.html' with f=form.ref_no %}</div>
+      <div class="col-md-6">{% include 'ledger/_field.html' with f=form.full_name %}</div>
+      <div class="col-md-6">{% include 'ledger/_field.html' with f=form.date_issued %}</div>
+    </div>
+    <p class="small text-muted mb-4"><i class="bi bi-info-circle"></i> Issuing institution: <strong>{{ NODE_NAME }}</strong>. Only the hash, signature and reference number are recorded in the ledger; the recipient's name is not stored.</p>
+    <div class="d-flex justify-content-end gap-3 align-items-center">
+      <a href="{% url 'dashboard' %}" class="text-decoration-none text-dark">Cancel</a>
+      <button class="btn btn-primary px-4" type="submit">Create Hash and Sign</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

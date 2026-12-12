@@ -1,0 +1,20 @@
+{% extends 'ledger/base.html' %}
+{% block title %}Credential Records{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Credential Records</h1>{% include 'ledger/_back.html' %}</div>
+<div class="panel">
+  <h2>Registered Credentials</h2>
+  <div class="sub mb-3">Credentials issued by {{ NODE_NAME }} and recorded on the ledger. Recipients' names are not stored in the ledger.</div>
+  <form class="d-flex gap-2 mb-3" method="get"><input class="form-control" name="q" value="{{ q }}" placeholder="Filter by reference number or hash"><button class="btn btn-outline-primary">Filter</button></form>
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Reference Number</th><th>Credential Type</th><th>Date Issued</th><th>SHA-256 Hash</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for b in page %}
+      <tr><td>{{ b.ref_no }}</td><td>Good Moral</td><td>{{ b.ts|date:"m/d/Y" }}</td><td class="mono">{{ b.cert_hash|slice:":16" }}…</td>
+        <td><span class="pill {% if b.status == 'Accepted' %}pill-green{% else %}pill-amber{% endif %}">{{ b.status }}</span></td>
+        <td><a class="btn btn-sm btn-outline-primary" href="{% url 'block_detail' b.index %}">View Details</a></td></tr>
+    {% empty %}<tr><td colspan="6" class="text-muted">No credentials issued yet.{% if can_issue %} <a href="{% url 'issue' %}">Issue one</a>.{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% include 'ledger/_pager.html' %}
+</div>
+{% endblock %}

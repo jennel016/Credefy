@@ -1,0 +1,32 @@
+{% extends 'ledger/base.html' %}
+{% block title %}Issuance Confirmation{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Issuance Confirmation</h1>{% include 'ledger/_back.html' %}</div>
+<div class="panel">
+  <div class="d-flex gap-3 align-items-center pb-3 border-bottom">
+    <i class="bi bi-check-circle-fill ok" style="font-size:2.6rem"></i>
+    <div><div class="fw-bold fs-5">Registration Successful!</div>The credential has been successfully processed, hashed, signed and recorded.</div>
+  </div>
+  <div class="row">
+    <div class="col-md-5"><dl class="kv">
+      <dt>Credential Reference Number</dt><dd>{{ blk.ref_no }}</dd>
+      <dt>Issuing Institution</dt><dd>{{ institution }}</dd>
+      <dt>Digital Signature Status</dt><dd><i class="bi bi-check-circle-fill ok"></i> Signed Successfully</dd>
+      <dt>Block Number</dt><dd><a href="{% url 'block_detail' blk.index %}">#{{ blk.index|stringformat:"05d" }}</a> · {{ ts|date:"m/d/Y, g:i A" }}</dd>
+    </dl></div>
+    <div class="col-md-7"><dl class="kv">
+      <dt>SHA-256 Hash</dt><dd class="mono">{{ blk.cert_hash }}</dd>
+      <dt>Ledger Status</dt><dd><i class="bi bi-check-circle-fill ok"></i> Recorded ({{ blk.status }})</dd>
+      <dt>Node Acceptance Status</dt>
+      <dd>{% for n in outcome.accepted_by %}<span class="pill pill-green me-1">Node-{{ n }} accepted</span>{% endfor %}
+          {% for n in outcome.rejected_by %}<span class="pill pill-red me-1">Node-{{ n }} rejected</span>{% endfor %}
+          {% for n in outcome.unreachable %}<span class="pill pill-amber me-1">Node-{{ n }} offline (will catch up)</span>{% endfor %}
+          {% if outcome.attempts > 1 %}<div class="small text-muted mt-1">Reissued after a simultaneous block ({{ outcome.attempts }} attempts).</div>{% endif %}</dd>
+    </dl></div>
+  </div>
+  <div class="d-flex justify-content-end gap-2 mt-3">
+    {% if can_print %}<a class="btn btn-primary" href="{% url 'issue_print' blk.index %}" target="_blank">View Certificate Print Confirmation</a>{% endif %}
+    <a class="btn btn-secondary" href="{% url 'issue' %}">Issue Another Certificate</a>
+  </div>
+</div>
+{% endblock %}

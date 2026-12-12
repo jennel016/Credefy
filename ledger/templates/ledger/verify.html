@@ -1,0 +1,21 @@
+{% extends 'ledger/base.html' %}
+{% block title %}Verify Credential{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Verify Credential</h1>{% include 'ledger/_back.html' %}</div>
+<div class="panel">
+  <h2 class="mb-3">Verify Credential Validity</h2>
+  <p class="sub">Enter the details exactly as printed on the Certificate of Good Moral Character.</p>
+  <form method="post">{% csrf_token %}
+    <div class="row">
+      <div class="col-md-6">{% include 'ledger/_field.html' with f=form.ref_no %}</div>
+      <div class="col-md-6">{% include 'ledger/_field.html' with f=form.full_name %}</div>
+      <div class="col-md-6">{% include 'ledger/_field.html' with f=form.date_issued %}</div>
+      <div class="col-md-6">{% include 'ledger/_field.html' with f=form.institution %}</div>
+    </div>
+    <div class="d-flex justify-content-end gap-3 align-items-center">
+      <a href="{% url 'dashboard' %}" class="text-decoration-none text-dark">Cancel</a>
+      <button class="btn btn-primary px-4" type="submit"><i class="bi bi-shield-check"></i> Verify Credential</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

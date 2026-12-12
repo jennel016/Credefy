@@ -1,0 +1,30 @@
+{% extends 'ledger/base.html' %}
+{% block title %}Test Logs{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Test Logs</h1>{% include 'ledger/_back.html' %}</div>
+<div class="panel">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div><h2>Verification Logs</h2><div class="sub">Used for the tamper-detection and verification-time results.</div></div>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'logs_csv' 'verification' %}"><i class="bi bi-download"></i> Download CSV</a>
+  </div>
+  <table class="table table-sm mt-3" style="max-width:520px">
+    <thead><tr><th>Result</th><th>Count</th><th>Mean time</th></tr></thead>
+    {% for s in summary %}<tr><td>{{ s.result }}</td><td>{{ s.n }}</td><td>{{ s.avg|floatformat:2 }} ms</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">No verifications yet.</td></tr>{% endfor %}
+  </table>
+  <div class="table-responsive"><table class="table table-sm">
+    <thead><tr><th>Time</th><th>User</th><th>Reference No.</th><th>Result</th><th>Reason</th><th>Found on</th><th>Duration</th></tr></thead>
+    {% for l in vlogs %}<tr><td class="small">{{ l.created_at|date:"m/d H:i:s" }}</td><td>{{ l.user.username|default:"—" }}</td><td>{{ l.ref_no }}</td><td>{{ l.result }}</td><td class="small">{{ l.reason }}</td><td>{{ l.found_on|default:"—" }}</td><td>{{ l.duration_ms|floatformat:2 }} ms</td></tr>{% endfor %}
+  </table></div>
+</div>
+<div class="panel">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div><h2>Sync Logs</h2><div class="sub">Every block sent, received, rejected or downloaded during catch-up.</div></div>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'logs_csv' 'sync' %}"><i class="bi bi-download"></i> Download CSV</a>
+  </div>
+  <div class="table-responsive"><table class="table table-sm mt-3">
+    <thead><tr><th>Time</th><th>Action</th><th>Peer</th><th>Block</th><th>Success</th><th>Message</th></tr></thead>
+    {% for l in slogs %}<tr><td class="small">{{ l.created_at|date:"m/d H:i:s" }}</td><td>{{ l.action }}</td><td>{{ l.peer }}</td><td>{% if l.block_index is not None %}#{{ l.block_index }}{% endif %}</td>
+      <td>{% if l.success %}<i class="bi bi-check-lg ok"></i>{% else %}<i class="bi bi-x-lg bad"></i>{% endif %}</td><td class="small">{{ l.message }}</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

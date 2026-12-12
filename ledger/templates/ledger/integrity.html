@@ -1,0 +1,28 @@
+{% extends 'ledger/base.html' %}
+{% block title %}Ledger Integrity Check{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Ledger Integrity Check</h1><a class="btn-back" href="{% url 'nodes' %}"><i class="bi bi-arrow-left"></i> Back to nodes</a></div>
+<div class="panel">
+  {% if not report.flagged and not report.unreachable %}
+  <div class="result-banner result-valid"><i class="bi bi-check-circle-fill"></i><div class="fw-semibold">{{ report.verdict }}</div></div>
+  {% elif report.flagged %}
+  <div class="result-banner result-invalid"><i class="bi bi-x-circle-fill"></i><div class="fw-semibold">{{ report.verdict }}{% if report.flagged %}<div>Flagged: {% for n in report.flagged %}Node-{{ n }} {% endfor %}</div>{% endif %}</div></div>
+  {% else %}
+  <div class="result-banner result-unable"><i class="bi bi-exclamation-triangle-fill"></i><div class="fw-semibold">{{ report.verdict }}</div></div>
+  {% endif %}
+  <p class="small text-muted mt-3 mb-2">Each node (1) recomputes the hash of every accepted block, (2) checks every previous-hash link, and (3) its result is compared with the other two copies. A copy that differs from the other two is flagged as possibly altered.</p>
+  <table class="table align-middle">
+    <thead><tr><th>Node</th><th>Blocks</th><th>Own hashes &amp; links</th><th>Chain fingerprint</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for n, s in report.summaries.items %}
+      <tr><td>Node-{{ n }}</td><td>{{ s.count }}</td>
+        <td>{% if s.local_ok %}<i class="bi bi-check-circle-fill ok"></i> OK{% else %}<i class="bi bi-x-circle-fill bad"></i> {{ s.errors|join:"; " }}{% endif %}</td>
+        <td class="mono">{{ s.chain_digest|slice:":16" }}…</td>
+        <td>{% if n in report.flagged %}<span class="pill pill-red">Possibly altered</span>{% else %}<span class="pill pill-green">Matches</span>{% endif %}</td></tr>
+    {% endfor %}
+    {% for n in report.unreachable %}<tr><td>Node-{{ n }}</td><td colspan="4"><span class="pill pill-amber">Unreachable</span></td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <a class="btn btn-primary" href="{% url 'integrity' %}"><i class="bi bi-arrow-repeat"></i> Run Again</a>
+</div>
+{% endblock %}

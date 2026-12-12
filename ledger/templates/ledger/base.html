@@ -1,0 +1,57 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Credefy{% endblock %} · Node {{ NODE }}</title>
+  <link rel="stylesheet" href="{% static 'ledger/vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'ledger/vendor/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'ledger/credefy.css' %}">
+</head>
+<body>
+<nav class="sidebar">
+  <div class="brand">
+    {% include 'ledger/_logo.html' %}
+    <span class="brand-name">Credefy</span>
+    <span class="brand-node">Node {{ NODE }} · {{ NODE_NAME }}</span>
+  </div>
+  <div class="nav-section">OVERVIEW</div>
+  <a class="side-link {% if active == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-grid"></i>Dashboard</a>
+  <div class="nav-section">CREDENTIALS</div>
+  {% if NODE_CAN_ISSUE and user.can_issue %}
+  <a class="side-link {% if active == 'issue' %}active{% endif %}" href="{% url 'issue' %}"><i class="bi bi-file-earmark-plus"></i>Issue Credential</a>
+  {% endif %}
+  {% if NODE_CAN_ISSUE %}
+  <a class="side-link {% if active == 'records' %}active{% endif %}" href="{% url 'records' %}"><i class="bi bi-file-earmark-text"></i>Credential Records</a>
+  {% endif %}
+  <a class="side-link {% if active == 'verify' %}active{% endif %}" href="{% url 'verify' %}"><i class="bi bi-shield-check"></i>Verify Credential</a>
+  <div class="nav-section">BLOCKCHAIN &amp; NETWORK</div>
+  <a class="side-link {% if active == 'ledger' %}active{% endif %}" href="{% url 'ledger' %}"><i class="bi bi-boxes"></i>Blockchain Ledger</a>
+  <a class="side-link {% if active == 'nodes' %}active{% endif %}" href="{% url 'nodes' %}"><i class="bi bi-diagram-3"></i>Node Management</a>
+  <div class="nav-section">ACCOUNT MANAGEMENT</div>
+  {% if user.is_node_admin %}
+  <a class="side-link {% if active == 'users' %}active{% endif %}" href="{% url 'users' %}"><i class="bi bi-people"></i>User Management</a>
+  <a class="side-link {% if active == 'logs' %}active{% endif %}" href="{% url 'logs' %}"><i class="bi bi-clipboard-data"></i>Test Logs</a>
+  {% endif %}
+  <a class="side-link {% if active == 'profile' %}active{% endif %}" href="{% url 'profile' %}"><i class="bi bi-person"></i>My Profile</a>
+  <form class="logout" method="post" action="{% url 'logout' %}">{% csrf_token %}
+    <button type="submit"><i class="bi bi-box-arrow-left"></i> Logout</button>
+  </form>
+</nav>
+<div class="main">
+  <header class="topbar">
+    <form class="search" action="{% url 'search' %}" method="get">
+      <i class="bi bi-search"></i><input name="q" placeholder="Search reference number or hash..." value="{{ q|default:'' }}">
+    </form>
+    <div class="hello">Hi, {{ user.first_name|default:user.username }}! <i class="bi bi-person-circle fs-4"></i></div>
+  </header>
+  <main class="content">
+    {% for m in messages %}
+      <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show">{{ m }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{% static 'ledger/vendor/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>
