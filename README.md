@@ -1,2 +1,10 @@
 # Credefy
-It begins with logging in, then goes to issuing and verifying a CGMC, viewing the ledger and managing nodes and users.
+
+**Node A
+http://127.0.0.1:8000/login/
+
+**Node B
+http://127.0.0.1:8001/login/
+
+**Node C
+http://127.0.0.1:8002/login/
